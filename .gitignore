@@ -1,0 +1,15 @@
+# --- Backend ---
+Backend/.venv/
+Backend/backend/__pycache__/
+Backend/backend/*.pyc
+Backend/backend/db.sqlite3
+Backend/backend/.env
+
+# --- Frontend ---
+frontend/node_modules/
+frontend/dist/
+frontend/.env
+
+# --- System ---
+.DS_Store
+.vscode/
