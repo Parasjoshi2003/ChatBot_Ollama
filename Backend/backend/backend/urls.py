@@ -16,9 +16,11 @@ Including another URLconf
 """
 from django.contrib import admin
 from django.urls import path
-from chat.views import chat_with_ollama
+from chat.views import chat_with_ollama , get_chats , clear_chat_history
 
 urlpatterns = [
     path('admin/', admin.site.urls),
-    path('api/chat/', chat_with_ollama),
+    path('api/chat/', chat_with_ollama ),
+    path('api/get_chats/', get_chats ),
+    path('api/del_chats/', clear_chat_history ),
 ]

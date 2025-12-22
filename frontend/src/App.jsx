@@ -6,6 +6,7 @@ function App() {
   const [input, setInput] = useState("");
   const [isThinking, setIsThinking] = useState(false);
   const chatEndRef = useRef(null);
+  const [del , setDe] = useState("Clear History");
 
   // Auto-scroll
   useEffect(() => {
@@ -13,8 +14,17 @@ function App() {
   }, [messages]);
 
   // Handle "Enter" to start
-  const handleGlobalKeyDown = (e) => {
+  const handleGlobalKeyDown = async (e) => {
     if (!chatStarted && e.key === "Enter") {
+      let mssg = await fetch("http://127.0.0.1:8000/api/get_chats/");
+      const msg_datas = await mssg.json();
+      setMessages(
+        msg_datas.map((m) => ({
+          text: m.text,
+          sender: m.sender,
+          created_at: m.created_at,
+        }))
+      );
       setChatStarted(true);
     }
   };
@@ -29,7 +39,10 @@ function App() {
     if (!input.trim()) return;
 
     // 1. Add User Message to UI
-    setMessages((prev) => [...prev, { text: input, sender: "user" }]);
+    setMessages((prev) => [
+      ...prev,
+      { text: input, sender: "user", created_at: new Date() },
+    ]);
     const currentInput = input; // Store input for the fetch call
     setInput("");
     setIsThinking(true);
@@ -48,7 +61,7 @@ function App() {
       // 3. Add Bot Response to UI
       setMessages((prev) => [
         ...prev,
-        { text: data.reply, sender: "bot", time: data.time_taken },
+        { text: data.reply, sender: "bot", created_at: data.created_at },
       ]);
     } catch (error) {
       console.error("Error:", error);
@@ -60,6 +73,24 @@ function App() {
       setIsThinking(false);
     }
   };
+
+  const handleDelete = async()=>{
+
+    if(messages.length ==0){
+      setDe("Nothing to clear")
+      setTimeout(()=>{
+        setDe("Clear History")
+      },2000)
+      return;
+    }
+    setDe("Deleting")
+    const del = await fetch("http://127.0.0.1:8000/api/del_chats/", {
+      method: "DELETE",
+    });
+
+    setMessages([]);
+    setDe("Clear History")
+  }
 
   return (
     <div className="w-full h-full flex items-center justify-center">
@@ -82,9 +113,12 @@ function App() {
         ) : (
           // Chat Screen
           <>
-            <h1 className="border-2 flex items-center justify-center text-3xl rounded-lg mt-1 p-1">
+            <div className="flex flex-row">
+              <h1 className=" flex-1 border-2 flex items-center justify-center text-3xl rounded-lg mt-1 p-1">
               Welocome to Ollama Powered AI chatbot
             </h1>
+            <button className="border-2 w-fit p-1 rounded-lg mt-1 flex items-center justify-center ml-1" onClick={handleDelete}>{del}</button>
+            </div>
             {/* Messages Area */}
             <div className="flex-1 p-6 overflow-y-auto flex flex-col gap-4 bg-white">
               {messages.map((msg, index) => (
@@ -98,7 +132,12 @@ function App() {
                 >
                   {msg.text}{" "}
                   <div className="text-[10px] opacity-70">
-                    Time Taken-{msg.time || 0}s
+                    Time-{" "}
+                    {new Date(msg.created_at).toLocaleTimeString([], {
+                      hour: "2-digit",
+                      minute: "2-digit",
+                      // second: "2-digit",
+                    })}
                   </div>
                 </div>
               ))}
